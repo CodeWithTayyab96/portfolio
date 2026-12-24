@@ -31,3 +31,7 @@ python3 -m http.server 8000
 ```
 
 Built by Muhammad Tayyab Imran - https://tayyabimran.cv
+
+## Desktop app (Windows)
+
+Python + PySide6 version in `desktop/`, with no-admin social media blocking during focus. See `desktop/README.md`.
