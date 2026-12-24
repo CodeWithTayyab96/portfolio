@@ -1,32 +1,169 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FocusForge - Study Focus Timer</title>
-<meta name="description" content="FocusForge is a free study focus timer with tasks, sessions, streaks and weekly stats. Built by Muhammad Tayyab Imran.">
-<link rel="stylesheet" href="style.css"></head>
+<meta name="description" content="FocusForge is a free study focus timer with presets, tasks, goals, ambient sound, streaks and weekly stats. Built by Muhammad Tayyab Imran.">
+<meta name="theme-color" content="#14100d">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
 <body>
-<header><div class="brand"><span class="mark">F</span><div><strong>FocusForge</strong><small>Forge focus, one session at a time</small></div></div>
-<button id="theme" aria-label="Toggle theme">Theme</button></header>
+<header>
+  <div class="brand"><span class="mark" aria-hidden="true">F</span>
+    <div><strong>FocusForge</strong><small>Forge focus, one session at a time</small></div>
+  </div>
+  <div class="head-actions">
+    <button id="install" hidden>Install app</button>
+    <button id="helpBtn" aria-haspopup="dialog">Shortcuts</button>
+    <button id="theme" aria-label="Toggle theme">Theme</button>
+  </div>
+</header>
+
 <main>
-<section class="hero"><p class="eyebrow">STUDY TIMER FOR STUDENTS</p><h1>One task.<br>One timer.<br><em>Done.</em></h1>
-<p class="lead">Pick a subject, start a focus session, and watch your week fill up. No account, no ads, works offline after first load. Your data stays in your browser.</p>
-<div class="stats"><div><b id="todayMin">0</b><span>minutes today</span></div><div><b id="streak">0</b><span>day streak</span></div><div><b id="totalSessions">0</b><span>sessions done</span></div></div>
-</section>
-<section class="card timer-card">
-<div class="modes" role="tablist">
-<button data-mode="focus" class="active">Focus 25</button><button data-mode="short">Break 5</button><button data-mode="long">Long break 15</button>
-</div>
-<div class="ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" class="track"/><circle cx="100" cy="100" r="88" class="prog" id="prog"/></svg>
-<div class="time"><span id="clock">25:00</span><small id="phase">Ready when you are</small></div></div>
-<label>Subject or task<input id="task" placeholder="e.g. MATH-104 Exercise 2.2" maxlength="80"></label>
-<div class="row"><button id="start" class="primary">Start focus</button><button id="reset">Reset</button></div>
-<div class="row small"><label>Focus minutes <input id="custom" type="number" min="5" max="120" value="25"></label>
-<label><input id="sound" type="checkbox" checked> Sound on finish</label></div>
-</section>
-<section class="card"><h2>This week</h2><div id="week" class="week"></div>
-<h2>Recent sessions</h2><ul id="history" class="history"></ul>
-<button id="clear" class="danger">Clear my data</button></section>
-<section class="card"><h2>How it works</h2><ol><li>Write one clear task.</li><li>Start the timer and work until it rings.</li><li>Take the break. Repeat four times, then a long break.</li></ol>
-<p class="note">Tip: press Space to start or pause.</p></section>
+  <section class="hero">
+    <p class="eyebrow">STUDY TIMER FOR STUDENTS</p>
+    <h1>One task.<br>One timer.<br><em>Done.</em></h1>
+    <p class="lead">Pick a subject, start a focus session, and watch your week fill up. No account, no ads, works offline after first load. Your data stays in your browser.</p>
+    <div class="stats">
+      <div><b id="todayMin">0</b><span>minutes today</span></div>
+      <div><b id="streak">0</b><span>day streak</span></div>
+      <div><b id="totalSessions">0</b><span>sessions done</span></div>
+      <div><b id="goalPct">0%</b><span>of daily goal</span></div>
+    </div>
+    <div class="goal-box card-lite">
+      <div class="goal-head"><h2>Today goal</h2><span id="goalText">0 of 100 min</span></div>
+      <div class="progress" role="progressbar" aria-label="Daily minutes goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalBarWrap"><span id="goalBar"></span></div>
+      <div class="goal-head small"><span id="goalSessionsText">0 of 4 sessions</span><span id="goalMsg">First session sets the pace.</span></div>
+      <div class="progress thin" role="progressbar" aria-label="Daily sessions goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalSessWrap"><span id="goalSessBar"></span></div>
+    </div>
+  </section>
+
+  <section class="card timer-card" aria-label="Timer">
+    <div class="presets" role="group" aria-label="Timer presets">
+      <button data-preset="sprint">Sprint 15</button>
+      <button data-preset="classic" class="active">Classic 25</button>
+      <button data-preset="deep">Deep 50</button>
+      <button data-preset="exam">Exam 90</button>
+    </div>
+    <div class="modes" role="tablist" aria-label="Timer mode">
+      <button data-mode="focus" class="active" role="tab" aria-selected="true">Focus</button>
+      <button data-mode="short" role="tab" aria-selected="false">Break</button>
+      <button data-mode="long" role="tab" aria-selected="false">Long break</button>
+    </div>
+    <div class="ring">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" class="track"/><circle cx="100" cy="100" r="88" class="prog" id="prog"/></svg>
+      <div class="time"><span id="clock">25:00</span><small id="phase" aria-live="polite">Ready when you are</small></div>
+    </div>
+    <div class="cycle" id="cycle" aria-label="Sessions in this cycle"></div>
+    <label>Subject or task
+      <input id="task" placeholder="e.g. MATH-104 Exercise 2.2" maxlength="80" autocomplete="off">
+    </label>
+    <div class="row main-actions">
+      <button id="start" class="primary big">Start focus</button>
+      <button id="plusOne" title="Add one minute">+1 min</button>
+      <button id="skip" title="Skip to next phase">Skip</button>
+      <button id="reset">Reset</button>
+    </div>
+
+    <div class="ambient">
+      <div class="ambient-head"><h3>Ambient sound</h3><span class="note">Generated in your browser, no files</span></div>
+      <div class="row">
+        <select id="ambientType" aria-label="Ambient sound type">
+          <option value="rain">Rain</option>
+          <option value="ocean">Ocean</option>
+          <option value="brown">Brown noise</option>
+          <option value="white">White noise</option>
+          <option value="fire">Fireplace</option>
+        </select>
+        <button id="ambientBtn" aria-pressed="false">Play</button>
+        <label class="vol">Volume <input id="ambientVol" type="range" min="0" max="100" value="35"></label>
+      </div>
+    </div>
+
+    <details class="settings" id="settingsBox">
+      <summary>Settings</summary>
+      <div class="settings-grid">
+        <label>Focus minutes <input id="setFocus" type="number" min="1" max="180"></label>
+        <label>Break minutes <input id="setShort" type="number" min="1" max="60"></label>
+        <label>Long break minutes <input id="setLong" type="number" min="1" max="90"></label>
+        <label>Long break after <input id="setEvery" type="number" min="2" max="8"> sessions</label>
+        <label>Daily goal minutes <input id="setGoalMin" type="number" min="10" max="720" step="5"></label>
+        <label>Daily goal sessions <input id="setGoalSess" type="number" min="1" max="24"></label>
+        <label class="check"><input id="setAutoBreak" type="checkbox"> Auto start breaks</label>
+        <label class="check"><input id="setAutoFocus" type="checkbox"> Auto start next focus</label>
+        <label class="check"><input id="setSound" type="checkbox"> Sound on finish</label>
+        <label class="check"><input id="setNotify" type="checkbox"> Browser notification</label>
+      </div>
+      <p class="note">Settings save automatically on this device.</p>
+    </details>
+  </section>
+
+  <section class="card" aria-label="Tasks">
+    <div class="card-head"><h2>Task list</h2><span class="note" id="taskCount"></span></div>
+    <form id="taskForm" class="task-form">
+      <input id="newTask" placeholder="Add a task, e.g. Revise Exercise 2.6" maxlength="80" autocomplete="off">
+      <label class="est">Est. <input id="newTaskEst" type="number" min="1" max="12" value="1" aria-label="Estimated sessions"></label>
+      <button class="primary" type="submit">Add</button>
+    </form>
+    <ul id="tasks" class="tasks"></ul>
+    <div class="row left">
+      <button id="clearDone">Clear completed</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Progress">
+    <div class="card-head">
+      <h2>Your progress</h2>
+      <div class="seg" role="group" aria-label="Chart range">
+        <button data-range="7" class="active">7 days</button>
+        <button data-range="14">14 days</button>
+        <button data-range="30">30 days</button>
+      </div>
+    </div>
+    <div id="week" class="week" role="img" aria-label="Focus minutes chart"></div>
+    <div class="chart-meta" id="chartMeta"></div>
+    <h2>Recent sessions</h2>
+    <ul id="history" class="history"></ul>
+    <div class="row left wrap">
+      <button id="exportCsv">Export CSV</button>
+      <button id="exportJson">Backup JSON</button>
+      <label class="file-btn">Import backup<input id="importJson" type="file" accept="application/json,.json" hidden></label>
+      <button id="clear" class="danger">Clear my data</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>How it works</h2>
+    <ol>
+      <li>Write one clear task, or pick one from your list.</li>
+      <li>Start the timer and work until it rings.</li>
+      <li>Take the break. After a few sessions, take the long break.</li>
+    </ol>
+    <p class="note">Tip: press Space to start or pause, ? for all shortcuts. Install it as an app and it works offline.</p>
+  </section>
 </main>
+
 <footer>Built by Muhammad Tayyab Imran. <a href="https://tayyabimran.cv">tayyabimran.cv</a> - <a href="https://github.com/CodeWithTayyab96/portfolio">Source on GitHub</a></footer>
-<script src="app.js"></script></body></html>
+
+<dialog id="help">
+  <h2>Keyboard shortcuts</h2>
+  <table>
+    <tr><td><kbd>Space</kbd></td><td>Start or pause</td></tr>
+    <tr><td><kbd>R</kbd></td><td>Reset timer</td></tr>
+    <tr><td><kbd>S</kbd></td><td>Skip phase</td></tr>
+    <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>Focus, break, long break</td></tr>
+    <tr><td><kbd>N</kbd></td><td>New task</td></tr>
+    <tr><td><kbd>A</kbd></td><td>Ambient sound on or off</td></tr>
+    <tr><td><kbd>T</kbd></td><td>Light or dark theme</td></tr>
+    <tr><td><kbd>?</kbd></td><td>This help</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Close</td></tr>
+  </table>
+  <button id="helpClose" class="primary">Close</button>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
