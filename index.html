@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FocusForge - Study Focus Timer</title>
+<meta name="description" content="FocusForge is a free study focus timer with tasks, sessions, streaks and weekly stats. Built by Muhammad Tayyab Imran.">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="brand"><span class="mark">F</span><div><strong>FocusForge</strong><small>Forge focus, one session at a time</small></div></div>
+<button id="theme" aria-label="Toggle theme">Theme</button></header>
+<main>
+<section class="hero"><p class="eyebrow">STUDY TIMER FOR STUDENTS</p><h1>One task.<br>One timer.<br><em>Done.</em></h1>
+<p class="lead">Pick a subject, start a focus session, and watch your week fill up. No account, no ads, works offline after first load. Your data stays in your browser.</p>
+<div class="stats"><div><b id="todayMin">0</b><span>minutes today</span></div><div><b id="streak">0</b><span>day streak</span></div><div><b id="totalSessions">0</b><span>sessions done</span></div></div>
+</section>
+<section class="card timer-card">
+<div class="modes" role="tablist">
+<button data-mode="focus" class="active">Focus 25</button><button data-mode="short">Break 5</button><button data-mode="long">Long break 15</button>
+</div>
+<div class="ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" class="track"/><circle cx="100" cy="100" r="88" class="prog" id="prog"/></svg>
+<div class="time"><span id="clock">25:00</span><small id="phase">Ready when you are</small></div></div>
+<label>Subject or task<input id="task" placeholder="e.g. MATH-104 Exercise 2.2" maxlength="80"></label>
+<div class="row"><button id="start" class="primary">Start focus</button><button id="reset">Reset</button></div>
+<div class="row small"><label>Focus minutes <input id="custom" type="number" min="5" max="120" value="25"></label>
+<label><input id="sound" type="checkbox" checked> Sound on finish</label></div>
+</section>
+<section class="card"><h2>This week</h2><div id="week" class="week"></div>
+<h2>Recent sessions</h2><ul id="history" class="history"></ul>
+<button id="clear" class="danger">Clear my data</button></section>
+<section class="card"><h2>How it works</h2><ol><li>Write one clear task.</li><li>Start the timer and work until it rings.</li><li>Take the break. Repeat four times, then a long break.</li></ol>
+<p class="note">Tip: press Space to start or pause.</p></section>
+</main>
+<footer>Built by Muhammad Tayyab Imran. <a href="https://tayyabimran.cv">tayyabimran.cv</a> - <a href="https://github.com/CodeWithTayyab96/portfolio">Source on GitHub</a></footer>
+<script src="app.js"></script></body></html>
